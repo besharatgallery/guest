@@ -1,0 +1,444 @@
+<!--
+  BESHARAT GALLERY — Suite arrival guides (one page, all suites)
+  ===============================================================
+  This single page serves every suite. The suite is chosen by the URL:
+
+      /?suite=yoza          Suite Yoza   (fully built)
+      /?suite=arcelin       Suite Arcelin
+      /?suite=petit-musee   Suite Petit Musée
+      /?suite=larrieu       Suite Larrieu
+      /?suite=barbizon      Suite Barbizon
+      /?suite=grande-1      Grande Suite I
+      /?suite=grande-2      Grande Suite II
+
+  Opening the page with no ?suite= shows a chooser (handy for you; guests
+  always get a direct link).
+
+  SET ONCE (in the PROPERTY block below, applies to every suite)
+  -------------------------------------------------------------
+  • phone, gateCode, wifiName, wifiPass, breakfastUrl are all set there.
+  • To hide the gate code instead of printing it, set gateCode to "".
+
+  TO ADD A SUITE'S ROUTE (once you've filmed it)
+  ----------------------------------------------
+  1. Drop the suite's clips/photos into /media (e.g. media/arcelin_door.mp4).
+  2. In the SUITES object, find that suite and:
+       - set  ready: true
+       - fill  finalSteps: [ ... ]  with its steps (copy Yoza's as a model)
+       - set  door: ["the ... door", "la porte ..."]
+  3. Re-deploy. Nothing else changes — the shared steps are automatic.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Besharat Gallery — Arrival guide</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ink:#14110F;--ink-2:#1C1815;--ink-3:#241F1B;
+    --paper:#ECE4D8;--paper-dim:#A89C8C;
+    --red:#D8222E;--red-deep:#7C1620;--brass:#B08D57;
+    --line:rgba(236,228,216,.12);--line-2:rgba(236,228,216,.22);--r:14px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--ink);color:var(--paper);
+    font-family:"Inter",system-ui,sans-serif;font-size:17px;line-height:1.55;
+    letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:560px;margin:0 auto;padding:0 20px 140px}
+
+  body [data-fr]{display:none}
+  body.fr [data-en]{display:none}
+  body.fr [data-fr]{display:revert}
+
+  .lang{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-end;gap:6px;
+    padding:12px 20px 10px;margin:0 -20px;background:linear-gradient(var(--ink) 70%,transparent)}
+  .lang button{font:inherit;font-size:13px;font-weight:600;letter-spacing:.06em;
+    color:var(--paper-dim);background:transparent;border:1px solid var(--line-2);
+    border-radius:999px;padding:5px 13px;cursor:pointer;transition:.18s}
+  .lang button[aria-pressed="true"]{color:var(--ink);background:var(--brass);border-color:var(--brass)}
+  .lang button:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+
+  .hero{padding:6px 0 26px;text-align:center}
+  .crest{width:auto;height:150px;margin:4px auto 20px;display:block}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;
+    color:var(--brass);margin:0 0 10px}
+  .hero h1{font-family:"Fraunces",serif;font-optical-sizing:auto;font-weight:500;
+    font-size:clamp(40px,15vw,60px);line-height:.96;letter-spacing:-.01em;margin:0 0 14px}
+  .hero h1 em{font-style:italic;color:var(--red)}
+  .lede{color:var(--paper-dim);font-size:16px;max-width:34ch;margin:0 auto}
+
+  .admin{display:none;background:rgba(176,141,87,.08);border:1px dashed var(--brass);
+    border-radius:12px;padding:13px 15px;margin:0 0 26px;color:var(--paper-dim);font-size:13.5px;line-height:1.5}
+  .admin.show{display:block}
+  .admin b{color:var(--brass);letter-spacing:.08em;text-transform:uppercase;font-size:11px;display:block;margin-bottom:5px}
+
+  .key{background:var(--ink-2);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:8px 0 34px}
+  .key h2{font-family:"Fraunces",serif;font-weight:600;font-size:15px;letter-spacing:.02em;
+    margin:0 0 14px;color:var(--paper);display:flex;align-items:center;gap:9px}
+  .key h2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}
+  .row{display:flex;gap:14px;padding:11px 0;border-top:1px solid var(--line);align-items:baseline}
+  .row:first-of-type{border-top:0}
+  .row .t{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--paper-dim);width:84px;flex:none;padding-top:2px}
+  .row .v{font-size:16px;flex:1;min-width:0}
+  .row .v a{color:var(--paper);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
+  .code{font-family:ui-monospace,"SF Mono",Menlo,monospace;background:var(--ink-3);
+    border:1px solid var(--line-2);border-radius:9px;padding:8px 12px 10px;font-size:20px;
+    letter-spacing:.28em;color:var(--paper);display:block}
+  .code small{display:block;letter-spacing:.04em;font-size:11px;color:var(--paper-dim);font-family:"Inter";margin-top:3px}
+
+  .steps{counter-reset:step;list-style:none;padding:0;margin:0}
+  .step{position:relative;padding:0 0 36px 0}
+  .step:not(:last-child)::before{content:"";position:absolute;left:17px;top:42px;bottom:6px;width:1px;background:var(--line)}
+  .step .head{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+  .num{counter-increment:step;flex:none;width:36px;height:36px;border-radius:50%;
+    border:1px solid var(--brass);color:var(--brass);font-family:"Fraunces",serif;
+    font-weight:600;font-size:17px;display:grid;place-items:center;background:var(--ink)}
+  .num::before{content:counter(step,decimal-leading-zero)}
+  .step h3{font-family:"Fraunces",serif;font-weight:500;font-size:21px;letter-spacing:-.005em;margin:0;line-height:1.15}
+  .step .body{padding-left:50px}
+  .step p{margin:0 0 12px}
+  .hint{color:var(--paper-dim);font-size:14.5px;display:flex;gap:8px;margin:0 0 12px}
+  .hint::before{content:"›";color:var(--red);font-weight:700;flex:none}
+
+  .media{margin:4px 0 6px;max-width:250px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000}
+  .media.photo{max-width:250px}
+  .media video,.media img{display:block;width:100%;height:auto}
+  .media.placeholder{background:var(--ink-2);border:1px dashed var(--line-2);aspect-ratio:9/13;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;text-align:center}
+  .media.placeholder .ph-ic{font-size:24px;color:var(--brass)}
+  .media.placeholder .ph-label{color:var(--paper-dim);font-size:13.5px;letter-spacing:.02em}
+  .cap{display:block;color:var(--paper-dim);font-size:13px;letter-spacing:.03em;margin:0 0 14px;padding-left:2px}
+
+  .arrived{background:linear-gradient(180deg,var(--ink-2),var(--ink));border:1px solid var(--line-2);
+    border-radius:var(--r);padding:26px 20px;margin:14px 0 30px;text-align:center}
+  .arrived .door{width:46px;height:60px;margin:0 auto 14px;display:block}
+  .arrived h3{font-family:"Fraunces",serif;font-weight:500;font-size:25px;margin:0 0 8px}
+  .arrived h3 em{font-style:italic;color:var(--red)}
+  .arrived p{color:var(--paper-dim);font-size:15.5px;margin:0 auto 18px;max-width:36ch}
+  .qr{display:flex;flex-direction:column;gap:10px;margin-top:6px;text-align:left}
+  .qr .chip{border:1px solid var(--line);border-radius:11px;padding:13px 16px;background:var(--ink);font-size:13.5px}
+  .qr .chip b{display:block;font-family:"Fraunces",serif;font-weight:600;font-size:15px;color:var(--paper);margin-bottom:3px}
+  .qr .chip>span{color:var(--paper-dim)}
+  .qr .chip .cred{margin-top:6px;color:var(--paper);font-size:13.5px;line-height:1.7}
+  .qr .chip .cred code{font-family:ui-monospace,"SF Mono",Menlo,monospace;background:var(--ink-3);
+    border:1px solid var(--line-2);border-radius:6px;padding:1px 7px;letter-spacing:.04em}
+  .qr .chip a{color:var(--red);text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+
+  /* suite chooser (shown when no ?suite=) */
+  .picker{display:none;margin:10px 0 30px}
+  .picker.show{display:block}
+  .picker h2{font-family:"Fraunces",serif;font-weight:500;font-size:22px;text-align:center;margin:0 0 18px}
+  .picker a{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    text-decoration:none;color:var(--paper);background:var(--ink-2);border:1px solid var(--line);
+    border-radius:12px;padding:15px 18px;margin:0 0 10px;font-family:"Fraunces",serif;font-size:18px;font-weight:500}
+  .picker a:hover{border-color:var(--brass)}
+  .picker .left{display:flex;align-items:center;gap:11px;min-width:0}
+  .picker .dot{width:12px;height:12px;border-radius:50%;flex:none}
+  .picker .tag{font-family:"Inter";font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--paper-dim);border:1px solid var(--line-2);border-radius:999px;padding:3px 10px}
+  .picker .tag.ready{color:var(--ink);background:var(--brass);border-color:var(--brass)}
+
+  .help{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(20,17,15,.86);
+    backdrop-filter:blur(10px);border-top:1px solid var(--line-2);
+    padding:13px 20px calc(13px + env(safe-area-inset-bottom))}
+  .help .inner{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:14px;justify-content:space-between}
+  .help .txt{font-size:14px}
+  .help .txt b{display:block;font-family:"Fraunces",serif;font-weight:600;font-size:15px}
+  .help .txt>span{color:var(--paper-dim)}
+  .help a.call{flex:none;background:var(--red);color:var(--on-accent,#fff);text-decoration:none;font-weight:600;
+    font-size:15px;letter-spacing:.01em;padding:11px 20px;border-radius:999px;white-space:nowrap}
+  .help a.call:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+
+  @media (prefers-reduced-motion:no-preference){.step{animation:rise .5s both}}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+
+<div class="wrap">
+  <nav class="lang" aria-label="Language">
+    <button id="b-en" aria-pressed="true"  onclick="setLang('en')">EN</button>
+    <button id="b-fr" aria-pressed="false" onclick="setLang('fr')">FR</button>
+  </nav>
+
+  <header class="hero">
+    <img class="crest" src="logo.png" alt="Besharat Museum Gallery">
+    <p class="eyebrow" data-en>Arrival guide</p>
+    <p class="eyebrow" data-fr>Guide d’arrivée</p>
+    <h1 id="suite-name"></h1>
+    <p class="lede" data-en>You’ve made it to Barbizon. A few short steps from the street to your door — even in the dark.</p>
+    <p class="lede" data-fr>Vous voilà à Barbizon. Quelques étapes courtes, de la rue à votre porte — même de nuit.</p>
+  </header>
+
+  <!-- suite chooser (no ?suite=) -->
+  <section class="picker" id="picker"><h2>Choose a suite</h2><div id="picker-list"></div></section>
+
+  <!-- guide (rendered by JS) -->
+  <div id="guide" hidden>
+    <div class="admin" id="admin"></div>
+
+    <section class="key" aria-label="Essentials">
+      <h2><span data-en>Before you walk in</span><span data-fr>Avant d’entrer</span></h2>
+      <div class="row">
+        <div class="t" data-en>Address</div><div class="t" data-fr>Adresse</div>
+        <div class="v"><a id="maps" href="#" target="_blank" rel="noopener">23 rue Antoine Barye, 77630 Barbizon</a></div>
+      </div>
+      <div class="row">
+        <div class="t" data-en>Parking</div><div class="t" data-fr>Parking</div>
+        <div class="v" data-en>Private lot under the wisteria tunnel. Park on either side.</div>
+        <div class="v" data-fr>Parking privé sous la tonnelle de glycine. Garez-vous d’un côté ou de l’autre.</div>
+      </div>
+      <div class="row">
+        <div class="t" data-en>Gate code</div><div class="t" data-fr>Code</div>
+        <div class="v" id="code-cell"></div>
+      </div>
+    </section>
+
+    <ol class="steps" id="steps"></ol>
+    <section class="arrived" id="arrived"></section>
+  </div>
+</div>
+
+<div class="help">
+  <div class="inner">
+    <div class="txt">
+      <b><span data-en>Stuck anywhere?</span><span data-fr>Un souci en chemin ?</span></b>
+      <span data-en>Call or text us, any hour.</span><span data-fr>Appelez ou écrivez, à toute heure.</span>
+    </div>
+    <a class="call" id="call-en" href="#" data-en>Call us</a>
+    <a class="call" id="call-fr" href="#" data-fr>Appeler</a>
+  </div>
+</div>
+
+<script>
+/* ============ PROPERTY (shared by every suite) ============ */
+const PROPERTY = {
+  address: "23 rue Antoine Barye, 77630 Barbizon",
+  maps: "https://maps.google.com/?q=23+rue+Antoine+Barye+77630+Barbizon",
+  phone: "+33789519730",           /* tel: link for the Call button (07 89 51 97 30) */
+  gateCode: "8989",                /* opens the LARGE vehicle gate. Set to "" to hide it and have guests use the code from their arrival message instead. */
+  wifiName: "Besharat Gallery",
+  wifiPass: "london12",
+  breakfastUrl: "https://form.jotform.com/231873435388365"
+};
+
+const T = (en, fr) => `<span data-en>${en}</span><span data-fr>${fr}</span>`;
+
+/* ============ COMMON STEPS (street -> common kitchen) ============ */
+/* These are identical for every suite. Suites diverge after the kitchen. */
+const COMMON_STEPS = [
+  { t:["Enter the code at the gate","Tapez le code au portail"],
+    b:["Pull up to the green gate from the street. The keypad is on the left-hand pillar, by the small door — enter your code and the large gate opens so you can drive in.",
+       "Avancez jusqu’au portail vert depuis la rue. Le digicode est sur le pilier de gauche, près du portillon — tapez votre code et le grand portail s’ouvre pour entrer en voiture."],
+    media:[
+      {type:"img", src:"media/photo_01.jpg", cap:["The gate from the street","Le portail depuis la rue"]},
+      {type:"img", src:"media/photo_02.jpg", cap:["The keypad is on the left-hand pillar","Le digicode est sur le pilier de gauche"]},
+      {type:"video", src:"media/portail.mp4", poster:"media/poster_portail.jpg", cap:["The code, and the gate opening","Le code et l’ouverture du portail"]}
+    ],
+    hint:["This opens the large vehicle gate — not the small pedestrian door (portillon).","Cela ouvre le grand portail — pas le petit portillon."] },
+
+  { t:["Park under the wisteria","Stationnez sous la glycine"],
+    b:["Drive in and park beneath the green wisteria tunnel, on either side. Then continue on foot toward the pond.",
+       "Entrez et garez-vous sous la tonnelle de glycine, d’un côté ou de l’autre. Continuez ensuite à pied vers le bassin."],
+    media:[
+      {type:"img", src:"media/photo_03.jpg", cap:["Under the wisteria tunnel","Sous la tonnelle de glycine"]},
+      {type:"video", src:"media/parking.mp4", poster:"media/poster_parking.jpg", cap:["Parking, then on toward the pond","Le parking, puis vers le bassin"]}
+    ] },
+
+  { t:["Cross to the building","Rejoignez le bâtiment"],
+    b:["Walk toward the building, passing the pond and the large bronze Boxer dog, then step into the hallway just behind it.",
+       "Avancez vers le bâtiment en passant le bassin et la grande sculpture du Boxer, puis entrez dans le couloir juste derrière."],
+    media:[
+      {type:"img", src:"media/photo_04.jpg", cap:["The courtyard and pond","La cour et le bassin"]},
+      {type:"video", src:"media/cours.mp4", poster:"media/poster_cours.jpg", cap:["Past the Boxer, into the hallway","Après le Boxer, dans le couloir"]}
+    ],
+    hint:["You’re now in the front garden.","Vous êtes à présent dans le jardin."] },
+
+  { t:["Into the gallery","Entrez dans la galerie"],
+    b:["Cross the front garden and go in through the large green door.",
+       "Traversez le jardin et entrez par la grande porte verte."],
+    media:[
+      {type:"img", src:"media/photo_10.jpg", cap:["The large green door","La grande porte verte"]},
+      {type:"video", src:"media/jardin.mp4", poster:"media/poster_jardin.jpg", cap:["From the garden into the gallery","Du jardin à la galerie"]}
+    ] },
+
+  { t:["Through to the stairs","Jusqu’à l’escalier"],
+    b:["You’re now in the common kitchen — the shared heart of the gallery. Carry on through to the staircase.",
+       "Vous voici dans la cuisine commune — le cœur partagé de la galerie. Continuez jusqu’à l’escalier."],
+    media:[
+      {type:"img", src:"media/photo_16.jpg", cap:["The staircase, inside the gallery","L’escalier, dans la galerie"]},
+      {type:"video", src:"media/kitchen.mp4", poster:"media/poster_kitchen.jpg", cap:["From the kitchen to the stairs","De la cuisine à l’escalier"]}
+    ] }
+];
+
+/* ============ SUITES ============ */
+/* Order controls the chooser list. Yoza is fully built; the rest carry the
+   shared steps above + a placeholder final leg until you film them.        */
+const ORDER = ["yoza","larrieu","arcelin","barbizon","petit-musee","grande-1","grande-2"];
+
+const SUITES = {
+  yoza: {
+    name:"Yoza", ready:true, accent:"#D8222E", accentDeep:"#7C1620",
+    door:["the red door on the left","la porte rouge à gauche"],
+    finalSteps:[
+      { t:["Up to your suite","Montez à votre suite"],
+        b:["From the foot of the stairs, head up. Suite Yoza is the red door on the left.",
+           "Au pied de l’escalier, montez. La Suite Yoza est la porte rouge à gauche."],
+        media:[
+          {type:"img", src:"media/photo_15.jpg", cap:["The red Yoza door","La porte rouge Yoza"]},
+          {type:"video", src:"media/stairs.mp4", poster:"media/poster_stairs.jpg", cap:["Up the stairs to your door","L’escalier jusqu’à votre porte"]}
+        ] }
+    ]
+  },
+
+  /* Larrieu & Arcelin share ALL five common steps, then up the same staircase. */
+  larrieu: { name:"Larrieu", ready:false, accent:"#E07B1E", accentDeep:"#7A3D0C", door:null, finalSteps:[],
+    note:"Shares all five common steps. Film one short clip: up the main staircase to the Larrieu door." },
+  arcelin: { name:"Arcelin", ready:false, accent:"#3B82E0", accentDeep:"#1B3A66", door:null, finalSteps:[],
+    note:"Shares all five common steps. Film one short clip: up the main staircase to the Arcelin door." },
+
+  /* Barbizon diverges at the gallery: stairs by the kitchen door, front-garden side. */
+  barbizon: { name:"Barbizon", ready:false, accent:"#D2A12B", accentDeep:"#5C4710", shares:4, door:null, finalSteps:[],
+    note:"Diverges at the gallery (after step 4). Film: the flight of stairs right by the kitchen door, up to Barbizon on the front-garden side." },
+
+  /* Petit Musée is in the hallway right after the Boxer. */
+  "petit-musee": { name:"Petit Musée", ready:false, accent:"#34A85C", accentDeep:"#134F2B", shares:3, door:null, finalSteps:[],
+    note:"Diverges right after the Boxer (after step 3). Film: from that hallway to the Petit Musée door." },
+
+  /* Grande I & II are at the back, near the parking. */
+  "grande-1": { name:"Grande Suite I", ready:false, accent:"#9460DD", accentDeep:"#3F2A63", shares:2, door:null, finalSteps:[],
+    note:"Diverges after parking (after step 2). Film: from the parking, to the back, to the Grande Suite I door." },
+  "grande-2": { name:"Grande Suite II", ready:false, accent:"#9460DD", accentDeep:"#3F2A63", shares:2, door:null, finalSteps:[],
+    note:"Diverges after parking (after step 2). Film: from the parking, to the back, to the Grande Suite II door." }
+};
+
+/* ============ RENDERING ============ */
+function mediaHTML(m){
+  if(!m) return "";
+  if(m.placeholder){
+    return `<div class="media placeholder"><span class="ph-ic">${m.type==="img"?"▢":"▶"}</span>`+
+           `<span class="ph-label">${T(m.label[0],m.label[1])}</span></div>`;
+  }
+  const inner = m.type==="video"
+    ? `<video src="${m.src}"${m.poster?` poster="${m.poster}"`:""} controls playsinline preload="metadata"></video>`
+    : `<img src="${m.src}" alt="">`;
+  const cap = m.cap ? `<span class="cap">${T(m.cap[0],m.cap[1])}</span>` : "";
+  return `<div class="media${m.type==="img"?" photo":""}">${inner}</div>${cap}`;
+}
+
+function stepHTML(s){
+  const media = (s.media || []).map(mediaHTML).join("");
+  const hint = s.hint ? `<p class="hint">${T(s.hint[0],s.hint[1])}</p>` : "";
+  return `<li class="step"><div class="head"><span class="num"></span>`+
+         `<h3>${T(s.t[0],s.t[1])}</h3></div>`+
+         `<div class="body">${media}<p>${T(s.b[0],s.b[1])}</p>${hint}</div></li>`;
+}
+
+function placeholderFinal(name){
+  return { t:["Up to your suite","Montez à votre suite"],
+    b:[`Final directions to Suite ${name} are being prepared.`,
+       `Les indications finales vers la Suite ${name} sont en préparation.`],
+    media:[{placeholder:true, type:"video", label:[`Add ${name}’s final clip here`,`Ajouter le clip final de ${name}`]}] };
+}
+
+function doorSVG(color){
+  return `<svg class="door" viewBox="0 0 46 60" aria-hidden="true">`+
+    `<rect x="2" y="2" width="42" height="56" rx="3" fill="${color}" stroke="#B08D57" stroke-width="2"/>`+
+    `<g stroke="#241F1B" stroke-width="1.6" opacity=".5"><line x1="16" y1="4" x2="16" y2="40"/>`+
+    `<line x1="30" y1="4" x2="30" y2="40"/><line x1="4" y1="16" x2="42" y2="16"/><line x1="4" y1="28" x2="42" y2="28"/></g>`+
+    `<rect x="6" y="40" width="34" height="16" rx="2" fill="#241F1B"/><circle cx="35" cy="33" r="2" fill="#B08D57"/></svg>`;
+}
+
+function onAccent(hex){
+  const c = hex.replace("#","");
+  const r=parseInt(c.slice(0,2),16)/255, g=parseInt(c.slice(2,4),16)/255, b=parseInt(c.slice(4,6),16)/255;
+  return (0.2126*r + 0.7152*g + 0.0722*b) > 0.5 ? "#14110F" : "#fff";
+}
+
+function renderGuide(slug){
+  const s = SUITES[slug];
+  document.getElementById("picker").classList.remove("show");
+  document.getElementById("guide").hidden = false;
+  document.title = `Suite ${s.name} — Arrival guide`;
+
+  const root = document.documentElement.style;
+  root.setProperty("--red", s.accent || "#D8222E");
+  root.setProperty("--on-accent", onAccent(s.accent || "#D8222E"));
+
+  document.getElementById("suite-name").innerHTML =
+    `<span data-en>Suite <em>${s.name}</em></span><span data-fr>Suite <em>${s.name}</em></span>`;
+
+  document.getElementById("maps").href = PROPERTY.maps;
+  document.getElementById("maps").textContent = PROPERTY.address;
+  document.getElementById("call-en").href = "tel:" + PROPERTY.phone;
+  document.getElementById("call-fr").href = "tel:" + PROPERTY.phone;
+
+  document.getElementById("code-cell").innerHTML = PROPERTY.gateCode
+    ? `<span class="code">${PROPERTY.gateCode}<small>${T("Opens the large gate — enter it on the keypad","Ouvre le grand portail — tapez-le sur le digicode")}</small></span>`
+    : `<span class="code">• • • •<small>${T("Use the code from your arrival message","Le code figure dans votre message d’arrivée")}</small></span>`;
+
+  /* draft notice (admin-only; you won't send guests an unfinished link) */
+  const admin = document.getElementById("admin");
+  if(!s.ready){
+    admin.classList.add("show");
+    admin.innerHTML = `<b>Draft</b>${s.note || "Shared steps are ready — film this suite’s final leg, drop the clips in /media, then fill finalSteps and set ready:true."} `+
+      `<span style="opacity:.75">(edit "${slug}" in the SUITES list, then re-deploy.)</span>`;
+  } else {
+    admin.classList.remove("show"); admin.innerHTML = "";
+  }
+
+  const sharedCount = (s.shares != null) ? s.shares : COMMON_STEPS.length;
+  const finals = s.finalSteps.length ? s.finalSteps : [placeholderFinal(s.name)];
+  document.getElementById("steps").innerHTML =
+    COMMON_STEPS.slice(0, sharedCount).map(stepHTML).join("") + finals.map(stepHTML).join("");
+
+  const doorSentence = s.door
+    ? T(`Suite ${s.name} is ${s.door[0]}.`, `La Suite ${s.name} est ${s.door[1]}.`)
+    : T(`Your suite door is just ahead.`, `La porte de votre suite est juste devant.`);
+  document.getElementById("arrived").innerHTML =
+    doorSVG(s.accentDeep || "#241F1B") +
+    `<h3>${T("You’re at ","Vous y êtes — ")}<em>${s.name}</em></h3>` +
+    `<p>${doorSentence} ${T(
+      "The keys are in the door. On the ring: a second key for the garden gate to the Grande Rue, and a remote for the parking gate.",
+      "Les clés sont sur la porte. Sur le trousseau : une seconde clé pour le portail du jardin vers la Grande Rue, et une télécommande pour le parking."
+    )}</p>` +
+    `<div class="qr">`+
+      `<div class="chip"><b>Wi-Fi</b>${T("Scan the QR by the door, or join manually:","Scannez le QR près de la porte, ou connectez-vous :")}`+
+        `<div class="cred">${T("Network","Réseau")}: <code>${PROPERTY.wifiName}</code><br>${T("Password","Mot de passe")}: <code>${PROPERTY.wifiPass}</code></div></div>`+
+      `<div class="chip"><b>${T("Breakfast","Petit-déjeuner")}</b>${T("Scan the QR by the door, or ","Scannez le QR près de la porte, ou ")}`+
+        `<a href="${PROPERTY.breakfastUrl}" target="_blank" rel="noopener">${T("order here","commander ici")}</a>.</div>`+
+    `</div>`;
+}
+
+function renderPicker(){
+  document.getElementById("guide").hidden = true;
+  document.getElementById("suite-name").innerHTML =
+    `<span data-en>Arrival guides</span><span data-fr>Guides d’arrivée</span>`;
+  const list = ORDER.map(slug=>{
+    const s = SUITES[slug];
+    const tag = s.ready
+      ? `<span class="tag ready">${T("Ready","Prêt")}</span>`
+      : `<span class="tag">${T("Draft","Brouillon")}</span>`;
+    return `<a href="?suite=${slug}"><span class="left"><span class="dot" style="background:${s.accent}"></span>Suite ${s.name}</span>${tag}</a>`;
+  }).join("");
+  document.getElementById("picker-list").innerHTML = list;
+  document.getElementById("picker").classList.add("show");
+}
+
+function setLang(l){
+  document.body.classList.toggle("fr", l==="fr");
+  document.getElementById("b-en").setAttribute("aria-pressed", l==="en");
+  document.getElementById("b-fr").setAttribute("aria-pressed", l==="fr");
+  document.documentElement.lang = l;
+}
+
+(function init(){
+  const slug = new URLSearchParams(location.search).get("suite");
+  if(slug && SUITES[slug]) renderGuide(slug);
+  else renderPicker();
+})();
+</script>
