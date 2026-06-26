@@ -21,7 +21,7 @@
 
   TO ADD A SUITE'S ROUTE (once you've filmed it)
   ----------------------------------------------
-  1. Drop the suite's clips/photos into /media (e.g. media/arcelin_door.mp4).
+  1. Drop the suite's clips/photos into /media (e.g. media/<suite>_door.mp4).
   2. In the SUITES object, find that suite and:
        - set  ready: true
        - fill  finalSteps: [ ... ]  with its steps (copy Yoza's as a model)
@@ -122,6 +122,9 @@
   .arrived h3 em{font-style:italic;color:var(--red)}
   .arrived p{color:var(--paper-dim);font-size:15.5px;margin:0 auto 18px;max-width:36ch}
   .qr{display:flex;flex-direction:column;gap:10px;margin-top:6px;text-align:left}
+  .arrived .gate-out{margin:18px 0 4px}
+  .arrived .gate-out img{display:block;width:100%;max-width:250px;margin:0 auto 8px;border-radius:12px;border:1px solid var(--line)}
+  .arrived .gate-out .cap{display:block;color:var(--paper-dim);font-size:13.5px;line-height:1.5;text-align:center;margin:0 auto;max-width:38ch}
   .qr .chip{border:1px solid var(--line);border-radius:11px;padding:13px 16px;background:var(--ink);font-size:13.5px}
   .qr .chip b{display:block;font-family:"Fraunces",serif;font-weight:600;font-size:15px;color:var(--paper);margin-bottom:3px}
   .qr .chip>span{color:var(--paper-dim)}
@@ -295,25 +298,120 @@ const SUITES = {
     ]
   },
 
-  /* Larrieu & Arcelin share ALL five common steps, then up the same staircase. */
-  larrieu: { name:"Larrieu", ready:false, accent:"#E07B1E", accentDeep:"#7A3D0C", door:null, finalSteps:[],
-    note:"Shares all five common steps. Film one short clip: up the main staircase to the Larrieu door." },
-  arcelin: { name:"Arcelin", ready:false, accent:"#3B82E0", accentDeep:"#1B3A66", door:null, finalSteps:[],
-    note:"Shares all five common steps. Film one short clip: up the main staircase to the Arcelin door." },
+  /* Larrieu — shares all 5 common steps, then up to the 1st floor. */
+  larrieu: {
+    name:"Larrieu", ready:true, accent:"#E07B1E", accentDeep:"#7A3D0C",
+    door:["the orange door on the right, first floor","la porte orange à droite, au premier étage"],
+    finalSteps:[
+      { t:["Up to your suite","Montez à votre suite"],
+        b:["Go up to the first floor. Suite Larrieu is the orange door on the right.",
+           "Montez au premier étage. La Suite Larrieu est la porte orange à droite."],
+        media:[
+          {type:"img", src:"media/porte_larrieu.jpg", cap:["The orange Larrieu door","La porte orange Larrieu"]},
+          {type:"video", src:"media/stairs_larrieu.mp4", poster:"media/poster_stairs_larrieu.jpg", cap:["Up to your door","L’escalier jusqu’à votre porte"]}
+        ] }
+    ]
+  },
 
-  /* Barbizon diverges at the gallery: stairs by the kitchen door, front-garden side. */
-  barbizon: { name:"Barbizon", ready:false, accent:"#D2A12B", accentDeep:"#5C4710", shares:4, door:null, finalSteps:[],
-    note:"Diverges at the gallery (after step 4). Film: the flight of stairs right by the kitchen door, up to Barbizon on the front-garden side." },
+  /* Arcelin — shares all 5 common steps, then up to the 2nd floor. */
+  arcelin: {
+    name:"Arcelin", ready:true, accent:"#3B82E0", accentDeep:"#1B3A66",
+    door:["the blue door on the right, second floor","la porte bleue à droite, au deuxième étage"],
+    finalSteps:[
+      { t:["Up to your suite","Montez à votre suite"],
+        b:["Go up to the second floor. Suite Arcelin is the blue door on the right.",
+           "Montez au deuxième étage. La Suite Arcelin est la porte bleue à droite."],
+        media:[
+          {type:"img", src:"media/porte_arcelin.jpg", cap:["The blue Arcelin door","La porte bleue Arcelin"]},
+          {type:"video", src:"media/stairs_arcelin.mp4", poster:"media/poster_stairs_arcelin.jpg", cap:["Up to your door","L’escalier jusqu’à votre porte"]}
+        ] }
+    ]
+  },
 
-  /* Petit Musée is in the hallway right after the Boxer. */
-  "petit-musee": { name:"Petit Musée", ready:false, accent:"#34A85C", accentDeep:"#134F2B", shares:3, door:null, finalSteps:[],
-    note:"Diverges right after the Boxer (after step 3). Film: from that hallway to the Petit Musée door." },
+  /* Barbizon — shares first 3 steps, then across the garden and up. */
+  barbizon: {
+    name:"Barbizon", ready:true, accent:"#D2A12B", accentDeep:"#5C4710", shares:3,
+    door:["at the top of the stairs, garden side","en haut de l’escalier, côté jardin"],
+    finalSteps:[
+      { t:["Across to the staircase","Vers l’escalier"],
+        b:["Go across the front garden, past the gallery’s green door, to the staircase on the left.",
+           "Traversez le jardin, passez la porte verte de la galerie, jusqu’à l’escalier sur la gauche."],
+        media:[
+          {type:"img", src:"media/stairs_barbizon.jpg", cap:["The staircase on the left","L’escalier sur la gauche"]},
+          {type:"video", src:"media/jardin_barbizon.mp4", poster:"media/poster_jardin_barbizon.jpg", cap:["Across the garden to the stairs","À travers le jardin"]}
+        ] },
+      { t:["Up to your suite","Montez à votre suite"],
+        b:["Go up the stairs to find your suite’s door.",
+           "Montez l’escalier jusqu’à la porte de votre suite."],
+        media:[
+          {type:"img", src:"media/porte_barbizon.jpg", cap:["The Barbizon door","La porte Barbizon"]},
+          {type:"video", src:"media/stairs_barbizon.mp4", poster:"media/poster_stairs_barbizon.jpg", cap:["Up to your door","L’escalier jusqu’à votre porte"]}
+        ] }
+    ]
+  },
 
-  /* Grande I & II are at the back, near the parking. */
-  "grande-1": { name:"Grande Suite I", ready:false, accent:"#9460DD", accentDeep:"#3F2A63", shares:2, door:null, finalSteps:[],
-    note:"Diverges after parking (after step 2). Film: from the parking, to the back, to the Grande Suite I door." },
-  "grande-2": { name:"Grande Suite II", ready:false, accent:"#9460DD", accentDeep:"#3F2A63", shares:2, door:null, finalSteps:[],
-    note:"Diverges after parking (after step 2). Film: from the parking, to the back, to the Grande Suite II door." }
+  /* Petit Musée — shares first 3 steps, then a door in the hallway (photo only). */
+  "petit-musee": {
+    name:"Petit Musée", ready:true, accent:"#34A85C", accentDeep:"#134F2B", shares:3,
+    door:["on the left in the hallway","à gauche dans le couloir"],
+    finalSteps:[
+      { t:["Your door, in the hallway","Votre porte, dans le couloir"],
+        b:["Your suite’s door is on the left-hand side of the hallway.",
+           "La porte de votre suite se trouve sur le côté gauche du couloir."],
+        media:[
+          {type:"img", src:"media/porte_petit_musee.jpg", cap:["The Petit Musée door, on the left","La porte Petit Musée, à gauche"]}
+        ] }
+    ]
+  },
+
+  /* Grande I — shares first 2 steps, then to the back stairs and up. */
+  "grande-1": {
+    name:"Grande Suite I", ready:true, accent:"#9460DD", accentDeep:"#3F2A63", shares:2,
+    door:["the first door on the right at the top of the stairs","la première porte à droite en haut de l’escalier"],
+    finalSteps:[
+      { t:["To the stairs by the building","Vers l’escalier"],
+        b:["Walk toward the building, passing the pond, and take the first set of stairs on the left.",
+           "Avancez vers le bâtiment en longeant le bassin, et prenez le premier escalier sur la gauche."],
+        media:[
+          {type:"img", src:"media/stairs_grande_suite.jpg", cap:["The first stairs on the left","Le premier escalier à gauche"]},
+          {type:"video", src:"media/cours_grande_suite.mp4", poster:"media/poster_cours_grande_suite.jpg", cap:["Toward the building, to the stairs","Vers le bâtiment, jusqu’à l’escalier"]}
+        ] },
+      { t:["Up to your suite","Montez à votre suite"],
+        b:["Go up the stairs. Your suite’s door is the first one on the right.",
+           "Montez l’escalier. La porte de votre suite est la première à droite."],
+        media:[
+          {type:"img", src:"media/porte_grande_suite1.jpg", cap:["Your door — first on the right","Votre porte — la première à droite"]},
+          {type:"video", src:"media/stairs_grande_suite.mp4", poster:"media/poster_stairs_grande_suite.jpg", cap:["Up the stairs","Montez l’escalier"]}
+        ] }
+    ]
+  },
+
+  /* Grande II — like Grande I, then along the balcony to the second door. */
+  "grande-2": {
+    name:"Grande Suite II", ready:true, accent:"#9460DD", accentDeep:"#3F2A63", shares:2,
+    door:["the second door along the balcony","la deuxième porte le long du balcon"],
+    finalSteps:[
+      { t:["To the stairs by the building","Vers l’escalier"],
+        b:["Walk toward the building, passing the pond, and take the first set of stairs on the left.",
+           "Avancez vers le bâtiment en longeant le bassin, et prenez le premier escalier sur la gauche."],
+        media:[
+          {type:"img", src:"media/stairs_grande_suite.jpg", cap:["The first stairs on the left","Le premier escalier à gauche"]},
+          {type:"video", src:"media/cours_grande_suite.mp4", poster:"media/poster_cours_grande_suite.jpg", cap:["Toward the building, to the stairs","Vers le bâtiment, jusqu’à l’escalier"]}
+        ] },
+      { t:["Up the stairs","Montez l’escalier"],
+        b:["Go up the stairs.","Montez l’escalier."],
+        media:[
+          {type:"video", src:"media/stairs_grande_suite.mp4", poster:"media/poster_stairs_grande_suite.jpg", cap:["Up the stairs","Montez l’escalier"]}
+        ] },
+      { t:["Along the balcony","Le long du balcon"],
+        b:["Continue along the balcony to the second door — that’s your suite.",
+           "Continuez le long du balcon jusqu’à la deuxième porte — c’est votre suite."],
+        media:[
+          {type:"img", src:"media/porte_grande_suite2.jpg", cap:["Your door — second along the balcony","Votre porte — la deuxième sur le balcon"]},
+          {type:"video", src:"media/stairs_grande_suite2.mp4", poster:"media/poster_stairs_grande_suite2.jpg", cap:["Along the balcony","Le long du balcon"]}
+        ] }
+    ]
+  }
 };
 
 /* ============ RENDERING ============ */
@@ -406,6 +504,11 @@ function renderGuide(slug){
       "The keys are in the door. On the ring: a second key for the garden gate to the Grande Rue, and a remote for the parking gate.",
       "Les clés sont sur la porte. Sur le trousseau : une seconde clé pour le portail du jardin vers la Grande Rue, et une télécommande pour le parking."
     )}</p>` +
+    `<div class="gate-out"><img src="media/portail_jardin.jpg" alt="">`+
+      `<span class="cap">${T(
+        "Good to know: your key also opens this garden gate onto the Grande Rue, where the restaurants and shops are.",
+        "Bon à savoir : votre clé ouvre aussi ce portail du jardin sur la Grande Rue, où se trouvent restaurants et boutiques."
+      )}</span></div>` +
     `<div class="qr">`+
       `<div class="chip"><b>Wi-Fi</b>${T("Scan the QR by the door, or join manually:","Scannez le QR près de la porte, ou connectez-vous :")}`+
         `<div class="cred">${T("Network","Réseau")}: <code>${PROPERTY.wifiName}</code><br>${T("Password","Mot de passe")}: <code>${PROPERTY.wifiPass}</code></div></div>`+
